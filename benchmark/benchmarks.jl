@@ -9,7 +9,6 @@ A = rand(rng, N, N)
 B = rand(rng, N, N)
 C = rand(rng, N, N)
 x = rand(rng, N)
-y = rand(rng, N)
 
 # =============================================================================
 # @muladd-annotated kernels
@@ -37,7 +36,7 @@ end
     return C
 end
 
-out = similar(y)
+out = similar(x)
 
 SUITE["kernel"] = BenchmarkGroup()
 SUITE["kernel"]["matvec"] = @benchmarkable matvec_kernel!($out, $A, $x)
