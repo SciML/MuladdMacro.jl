@@ -134,7 +134,6 @@ function isdotcall(ex::Expr)
     return (ex.head === :. && length(ex.args) == 2 && Meta.isexpr(ex.args[2], :tuple)) ||
         (ex.head === :call && !isempty(ex.args) && startswith(string(ex.args[1]), '.'))
 end
-isdotcall(ex) = false
 
 """
     isdotcall(ex, op)
