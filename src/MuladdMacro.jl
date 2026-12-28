@@ -19,7 +19,14 @@ julia> MuladdMacro.postwalk(double, :(1+2*3))
 ```
 """
 postwalk(f, x) = f(x)
-postwalk(f, expr::Expr) = f(Expr(expr.head, (postwalk(f, arg) for arg in expr.args)...))
+function postwalk(f, expr::Expr)
+    res = Expr(expr.head)
+    sizehint!(res.args, length(expr.args))
+    for arg in expr.args
+        push!(res.args, postwalk(f, arg))
+    end
+    return f(res)
+end
 
 """
     @muladd ex
