@@ -98,9 +98,12 @@ function sum_to_muladd(ex)
     isempty(oddsummands) && push!(oddsummands, popfirst!(mulsummands))
 
     # Reduce sum to a composition of muladd
-    return foldl(mulsummands; init = newargs(ex, oddsummands...)) do s₁, s₂
-        newmuladd(splitargs(s₂)..., s₁, dotcall)
+    s₁ = _newargs(ex, oddsummands)
+    for s₂ in mulsummands
+        s₂₁, s₂₂ = splitargs(s₂)
+        s₁ = newmuladd(s₂₁, s₂₂, s₁, dotcall)
     end
+    return s₁
 end
 
 """
@@ -229,7 +232,7 @@ function splitargs(ex::Expr)
         error("cannot split arguments")
     end
 
-    return newargs(ex, x...), y
+    return _newargs(ex, x), y
 end
 
 """
@@ -250,6 +253,23 @@ function newargs(ex::Expr, args...)
     end
     if ex.head === :. && length(ex.args) == 2 && Meta.isexpr(ex.args[2], :tuple)
         return Expr(:., ex.args[1], Expr(:tuple, args...))
+    end
+
+    error("expression is not a function call")
+end
+
+function _newargs(ex::Expr, args::Vector{Any})
+    length(args) == 1 && return args[1]
+
+    if ex.head === :call && !isempty(ex.args)
+        res = Expr(:call, ex.args[1])
+        append!(res.args, args)
+        return res
+    end
+    if ex.head === :. && length(ex.args) == 2 && Meta.isexpr(ex.args[2], :tuple)
+        tuple = Expr(:tuple)
+        append!(tuple.args, args)
+        return Expr(:., ex.args[1], tuple)
     end
 
     error("expression is not a function call")

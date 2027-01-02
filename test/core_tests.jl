@@ -65,6 +65,8 @@ end
         @test @macroexpand(@muladd .+(a .* b, c, d)) == :($(Base.muladd).(a, b, c .+ d))
         @test @macroexpand(@muladd @. a * b + c + d) == :($(Base.muladd).(a, b, (+).(c, d)))
         @test @macroexpand(@muladd @. a * b * c + d) == :($(Base.muladd).((*).(a, b), c, d))
+        @test @macroexpand(@muladd (+).(a, b, (*).(c, d, e))) ==
+            :($(Base.muladd).((*).(c, d), e, (+).(a, b)))
 
         @test @macroexpand(@muladd f.(a) * b + c) == :($(Base.muladd)(f.(a), b, c))
         @test @macroexpand(@muladd a * f.(b) + c) == :($(Base.muladd)(a, f.(b), c))
@@ -86,6 +88,22 @@ end
 
         @test @macroexpand(@muladd .-a) == :(.-a)
     end
+end
+
+@testset "Call argument construction" begin
+    call = :(f(a, b))
+    dotcall = :(f.(a, b))
+    invalid = Expr(:block)
+
+    @test MuladdMacro.newargs(call, :x) === :x
+    @test MuladdMacro.newargs(call, :x, :y) == :(f(x, y))
+    @test MuladdMacro.newargs(dotcall, :x, :y) == :(f.(x, y))
+    @test MuladdMacro.newargs(call) == :(f())
+    @test MuladdMacro._newargs(dotcall, Any[]) == :(f.())
+    @test_throws ErrorException MuladdMacro.newargs(invalid)
+    @test_throws ErrorException MuladdMacro._newargs(invalid, Any[])
+    @test_throws ErrorException MuladdMacro.args(invalid)
+    @test_throws ErrorException MuladdMacro.splitargs(:(f(x)))
 end
 
 # Nested expressions
