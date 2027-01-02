@@ -207,7 +207,7 @@ version = "2026.12.3"
 deps = ["PrecompileTools"]
 path = "/home/runner/_work/MuladdMacro.jl/MuladdMacro.jl"
 uuid = "46d2c3a1-f734-5fdb-9937-b9b9aeba4221"
-version = "0.2.9"
+version = "0.2.10"
 
 [[deps.NetworkOptions]]
 uuid = "ca575930-c2e3-43a9-ace4-1e988b2c1908"
